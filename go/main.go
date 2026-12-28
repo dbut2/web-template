@@ -36,17 +36,21 @@ func main() {
 	}
 
 	svc := service.New(database.New(db))
-	err = svc.Run(context.Background())
+	err = svc.Run(context.Background(), ":8080")
 	if err != nil {
 		panic(err.Error())
 	}
 }
 
 func runMigrations(db *sql.DB) error {
+	// goose creates its version table before the first migration runs, so the schema has to exist already
+	if _, err := db.Exec("CREATE SCHEMA IF NOT EXISTS myapp"); err != nil {
+		return err
+	}
 	goose.SetBaseFS(migrations.Migrations)
 	goose.SetTableName("myapp.goose_db_version")
 	if err := goose.SetDialect("postgres"); err != nil {
 		return err
 	}
-	return goose.Up(db, "")
+	return goose.Up(db, ".")
 }

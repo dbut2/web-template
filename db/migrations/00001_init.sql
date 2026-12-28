@@ -9,4 +9,3 @@ INSERT INTO myapp.stats (page_views) VALUES (0);
 
 -- +goose Down
 DROP TABLE myapp.stats;
-DROP SCHEMA IF EXISTS myapp;
