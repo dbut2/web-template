@@ -7,7 +7,11 @@ import (
 templ Index(pageViews int) {
 	<!DOCTYPE html>
 	<html lang="en">
-	<head></head>
+	<head>
+		<meta charset="utf-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1"/>
+		<title>Go Web Template</title>
+	</head>
 	<body>
 		{ str(pageViews) } page view{ pluralise(pageViews) }!
 	</body>

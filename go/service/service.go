@@ -46,24 +46,25 @@ func (s *Service) addRoutes() {
 	}
 }
 
-func (s *Service) Run(ctx context.Context) error {
+func (s *Service) Run(ctx context.Context, addr string) error {
 	server := &http.Server{
-		Addr:    ":8080",
+		Addr:    addr,
 		Handler: s.e,
 	}
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	drained := make(chan error, 1)
 	go func() {
 		<-quit
 		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
-		_ = server.Shutdown(ctx)
+		drained <- server.Shutdown(ctx)
 	}()
 
 	err := server.ListenAndServe()
-	if errors.Is(err, http.ErrServerClosed) {
-		err = nil
+	if !errors.Is(err, http.ErrServerClosed) {
+		return err
 	}
-	return err
+	return <-drained
 }
